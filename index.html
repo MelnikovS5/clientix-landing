@@ -1,305 +1,447 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Clientix — AI-ассистент для малого бизнеса</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:opsz@14..32&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Inter',system-ui,sans-serif;background:#12120f;color:#e8e0d6;overflow-x:hidden}
-::selection{background:rgba(199,62,62,0.3)}
-:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-spring:cubic-bezier(0.32,0.72,0,1)}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientix — AI-ассистент для вашего бизнеса</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --accent: #2b5fd9;
+      --accent-hover: #1d4bb8;
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --text: #1a1a2e;
+      --text-secondary: #6b6b80;
+      --text-muted: #9a9ab0;
+      --border: #e8e6e6;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03);
+      --ease: cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+    a { color: inherit; text-decoration: none; }
 
-nav{position:fixed;top:0;left:0;right:0;padding:1.4rem 3rem;display:flex;justify-content:space-between;align-items:center;z-index:100;mix-blend-mode:difference;color:#fff}
-nav span{font-family:'Instrument Serif',serif;font-size:1.3rem;color:#c73e3e}
-nav a{color:#fff;text-decoration:none;font-size:0.72rem;opacity:0.35;cursor:pointer;margin-left:2rem;font-weight:500;letter-spacing:0.05em;transition:opacity 0.3s}
-nav a:hover{opacity:0.65}
+    .header {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(250, 248, 245, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px;
+      height: 56px;
+    }
+    .header-brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 600; font-size: 15px; letter-spacing: -0.3px;
+      color: var(--text);
+    }
+    .header-brand .mark {
+      width: 28px; height: 28px;
+      background: var(--accent); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 13px;
+    }
+    .header-nav { display: flex; align-items: center; gap: 24px; }
+    .header-nav a { font-size: 13px; font-weight: 500; color: var(--text-secondary); transition: color 0.15s var(--ease); }
+    .header-nav a:hover { color: var(--accent); }
+    .header-nav .btn-sm {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; background: var(--accent); color: #fff;
+      border-radius: var(--radius); font-size: 13px; font-weight: 500;
+    }
+    .header-nav .btn-sm:hover { background: var(--accent-hover); color: #fff; }
+    @media (max-width: 600px) { .header { padding: 0 16px; } .header-nav a { display: none; } }
 
-/* ── SPLIT HERO ── */
-.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#12120f}
-.hero-left{display:flex;flex-direction:column;justify-content:center;padding:6rem 4rem;position:relative;z-index:2}
-.hero-left .tag{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(232,224,214,0.2);margin-bottom:2rem;font-weight:500}
-.hero-left h1{font-family:'Instrument Serif',serif;font-size:clamp(2.5rem,5vw,4rem);line-height:1.05;margin-bottom:1.5rem;font-weight:400;letter-spacing:-0.03em}
-.hero-left h1 em{font-style:normal;color:#c73e3e}
-.hero-left p{font-size:0.9rem;color:rgba(232,224,214,0.25);line-height:1.8;max-width:380px;margin-bottom:2.5rem}
-.btn{display:inline-flex;align-items:center;gap:0.6rem;padding:0.8rem 1.8rem;border-radius:40px;font-family:inherit;font-size:0.8rem;font-weight:500;cursor:pointer;text-decoration:none;border:none;transition:transform 160ms var(--ease-out)}
-.btn:active{transform:scale(0.97)}
-.btn-primary{background:#c73e3e;color:#fff}
-.btn-ghost{background:transparent;color:rgba(232,224,214,0.4);border:1px solid rgba(232,224,214,0.08)}
-.btn-ghost:hover{border-color:rgba(232,224,214,0.15);color:rgba(232,224,214,0.6)}
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 4px;
+      font-size: 12px; font-weight: 500; color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+    .hero-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #22c55e; }
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 56px);
+      font-weight: 700; letter-spacing: -1.8px; line-height: 1.04;
+      color: var(--text); max-width: 720px; margin-bottom: 16px;
+    }
+    .hero h1 .light { font-weight: 300; color: var(--text-secondary); }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 17px);
+      color: var(--text-secondary); max-width: 520px;
+      line-height: 1.7; margin-bottom: 32px;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; background: var(--accent); color: #fff;
+      border-radius: var(--radius); font-size: 14px; font-weight: 500;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; background: transparent; color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      font-size: 14px; font-weight: 500;
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
 
-.hero-right{position:relative;overflow:hidden;background:#1a1a16}
-.hero-right canvas{position:absolute;inset:0}
-.hero-right .grad-overlay{position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(199,62,62,0.04) 100%);pointer-events:none}
-.hero-right .glow-spot{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(199,62,62,0.06),transparent);filter:blur(50px);pointer-events:none;top:50%;left:50%;transform:translate(-50%,-50%)}
+    .stats-bar { max-width: 1000px; margin: 0 auto; padding: 0 24px 48px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 1px; background: var(--border);
+      border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+    }
+    @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-cell { background: var(--surface); padding: 24px 16px; text-align: center; }
+    .stat-cell .num { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; font-feature-settings: "tnum"; }
+    .stat-cell .lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
 
-/* ── Ticker ── */
-.ticker{overflow:hidden;background:rgba(232,224,214,0.02);padding:0;border-top:1px solid rgba(232,224,214,0.03);border-bottom:1px solid rgba(232,224,214,0.03)}
-.ticker-track{display:flex;gap:4rem;padding:1rem 0;width:max-content}
-.ticker-track span{font-size:0.75rem;color:rgba(232,224,214,0.08);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+    section { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+    .section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin-bottom: 12px; }
+    .section-title { font-size: clamp(1.8rem, 4vw, 32px); font-weight: 600; letter-spacing: -0.6px; color: var(--text); margin-bottom: 12px; }
+    .section-sub { font-size: 15px; color: var(--text-secondary); max-width: 520px; line-height: 1.6; margin-bottom: 40px; }
 
-/* ── Section ── */
-section{padding:8rem 3rem;max-width:1200px;margin:0 auto}
-.section-label{font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(232,224,214,0.1);font-weight:600;margin-bottom:0.8rem}
-.section-title{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:400;line-height:1.1;letter-spacing:-0.02em;margin-bottom:0.8rem;color:#e8e0d6}
-.section-sub{font-size:0.85rem;color:rgba(232,224,214,0.2);max-width:420px;margin-bottom:3.5rem;line-height:1.7}
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 800px) { .features-grid { grid-template-columns: 1fr; } }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .feature-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+    .feature-icon {
+      width: 40px; height: 40px;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; letter-spacing: -0.2px; }
+    .feature-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 
-/* ── Features Grid ── */
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(232,224,214,0.04);border-radius:16px;overflow:hidden}
-.feat{background:#12120f;padding:2.5rem;transition:background 0.4s var(--ease-out)}
-.feat:hover{background:rgba(199,62,62,0.015)}
-.feat-n{font-size:0.7rem;font-weight:600;color:rgba(199,62,62,0.3);margin-bottom:1rem;letter-spacing:0.05em}
-.feat h3{font-weight:500;font-size:0.95rem;margin-bottom:0.5rem}
-.feat p{font-size:0.8rem;color:rgba(232,224,214,0.2);line-height:1.65}
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 800px) { .steps { grid-template-columns: 1fr; } }
+    .step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; }
+    .step-num { font-size: 36px; font-weight: 700; color: #eef2ff; line-height: 1; margin-bottom: 8px; }
+    .step h3 { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .step p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 
-/* ── Horizontal Scroll ── */
-.horizontal{padding:0;margin:0;max-width:100%;overflow:hidden;background:#0d0d0b}
-.horizontal-wrap{display:flex;will-change:transform}
-.h-panel{min-width:100vw;min-height:80vh;display:flex;align-items:center;justify-content:center;padding:4rem}
-.h-panel-inner{max-width:500px;text-align:center}
-.h-panel-n{font-family:'Instrument Serif',serif;font-size:5rem;color:rgba(199,62,62,0.06);margin-bottom:0.5rem;line-height:1}
-.h-panel h3{font-family:'Instrument Serif',serif;font-size:2rem;font-weight:400;margin-bottom:0.8rem}
-.h-panel p{font-size:0.85rem;color:rgba(232,224,214,0.2);max-width:380px;margin:0 auto}
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 800px) { .pricing-grid { grid-template-columns: 1fr; } }
+    .plan-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 28px;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+    .plan-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+    .plan-card.highlight {
+      border-color: var(--accent); position: relative;
+    }
+    .plan-card.highlight::before {
+      content: 'Популярный'; position: absolute; top: -10px; left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent); color: #fff;
+      font-size: 10px; font-weight: 600; padding: 3px 12px;
+      border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .plan-name { font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .plan-price { font-size: 32px; font-weight: 700; color: var(--text); margin-bottom: 4px; letter-spacing: -0.6px; }
+    .plan-price .period { font-size: 14px; font-weight: 400; color: var(--text-muted); }
+    .plan-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 20px; }
+    .plan-features { list-style: none; margin-bottom: 24px; }
+    .plan-features li { font-size: 13px; color: var(--text); padding: 5px 0; display: flex; align-items: center; gap: 8px; }
+    .plan-features li .check { color: var(--accent); font-weight: 600; }
+    .plan-features li .muted { color: var(--text-muted); }
+    .plan-btn { display: block; text-align: center; padding: 10px 24px; border-radius: var(--radius); font-size: 14px; font-weight: 500; }
+    .plan-btn.primary { background: var(--accent); color: #fff; }
+    .plan-btn.primary:hover { background: var(--accent-hover); }
+    .plan-btn.secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .plan-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
 
-/* ── Pricing ── */
-.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(232,224,214,0.04);border-radius:16px;overflow:hidden}
-.plan{background:#12120f;padding:2.5rem}
-.plan.popular{background:rgba(199,62,62,0.02)}
-.plan-name{font-weight:500;font-size:0.9rem;margin-bottom:0.2rem}
-.plan-price{font-family:'Instrument Serif',serif;font-size:1.8rem;margin:0.5rem 0 0.2rem;color:#e8e0d6}
-.plan-price small{font-size:0.65rem;font-weight:400;color:rgba(232,224,214,0.2)}
-.plan-desc{font-size:0.75rem;color:rgba(232,224,214,0.15);margin-bottom:1.5rem}
-.plan ul{list-style:none;font-size:0.8rem}
-.plan ul li{padding:0.3rem 0;color:rgba(232,224,214,0.3)}
-.plan ul li.ok::before{content:'✓ ';color:#c73e3e}
-.plan ul li.no{color:rgba(232,224,214,0.06)}
-.plan .btn{margin-top:1.5rem;width:100%;justify-content:center;font-size:0.78rem}
+    /* CTA — redesigned as full-width band with accent bg */
+    .cta-band {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 56px 24px;
+      margin: 0;
+    }
+    .cta-band-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+    }
+    @media (max-width: 600px) { .cta-band-inner { flex-direction: column; text-align: center; } }
+    .cta-band h2 {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .cta-band p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .cta-band .btn-primary {
+      flex-shrink: 0;
+    }
 
-/* ── CTA ── */
-.cta{text-align:center;padding:8rem 3rem}
-.cta h2{font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:0.8rem;font-weight:400}
-.cta p{color:rgba(232,224,214,0.2);margin:0 auto 2.5rem;max-width:400px;font-size:0.9rem}
+    .footer { text-align: center; padding: 32px 24px; font-size: 12px; color: var(--text-muted); }
+    .footer a { color: var(--accent); }
 
-footer{text-align:center;padding:2.5rem;font-size:0.7rem;color:rgba(232,224,214,0.06);border-top:1px solid rgba(232,224,214,0.02)}
-
-@media(max-width:900px){
-  .hero{grid-template-columns:1fr}
-  .hero-right{min-height:40vh}
-  .features,.pricing{grid-template-columns:1fr}
-}
-</style>
+    .fade-in { opacity: 0; transform: translateY(16px); transition: opacity 0.5s var(--ease), transform 0.5s var(--ease); }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+    .fade-in-stagger > * { opacity: 0; transform: translateY(12px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); }
+    .fade-in-stagger.visible > *:nth-child(1) { transition-delay: 0ms; }
+    .fade-in-stagger.visible > *:nth-child(2) { transition-delay: 80ms; }
+    .fade-in-stagger.visible > *:nth-child(3) { transition-delay: 160ms; }
+    .fade-in-stagger.visible > *:nth-child(4) { transition-delay: 240ms; }
+    .fade-in-stagger.visible > *:nth-child(5) { transition-delay: 320ms; }
+    .fade-in-stagger.visible > *:nth-child(6) { transition-delay: 400ms; }
+    .fade-in-stagger.visible > * { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) { .fade-in, .fade-in-stagger > * { opacity: 1; transform: none; transition: none; } }
+  </style>
 </head>
 <body>
 
-<nav><span>clientix</span><div><a onclick="document.querySelector('#features').scrollIntoView({behavior:'smooth'})">Возможности</a><a onclick="document.querySelector('#pricing').scrollIntoView({behavior:'smooth'})">Тарифы</a></div></nav>
+  <header class="header" id="header">
+    <a href="/" class="header-brand">
+      <div class="mark">C</div>
+      Clientix
+    </a>
+    <nav class="header-nav">
+      <a href="#features">Возможности</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="/dashboard">Статистика</a>
+      <a href="/biz/341218f68153" class="btn-sm">Войти</a>
+    </nav>
+  </header>
 
-<!-- HERO -->
-<div class="hero">
-  <div class="hero-left">
-    <div class="tag">AI Assistant · Telegram · 24/7</div>
-    <h1>Clientix —<br><em>автоматизация</em><br>общения</h1>
-    <p>Telegram-бот, который сам отвечает клиентам, собирает контакты и присылает уведомления вам. Работает на ИИ круглосуточно. Под ключ за 48 часов, оплата Stars, гарантия возврата.</p>
-    <div style="display:flex;gap:0.8rem">
-      <a href="https://t.me/clientixi_bot" class="btn btn-primary">Подключить →</a>
-      <a href="#pricing" class="btn btn-ghost">Пакеты</a>
+  <section class="hero">
+    <div class="hero-badge">Работает 24/7</div>
+    <h1>AI-ассистент, который<br><span class="light">отвечает клиентам за вас</span></h1>
+    <p>Clientix собирает заявки, отвечает на вопросы и сохраняет контакты через Telegram-бота. Разместите ссылку и получайте готовые лиды автоматически.</p>
+    <div class="hero-actions">
+      <a href="/biz/341218f68153" class="btn-primary">Войти в кабинет</a>
+      <a href="#features" class="btn-secondary">Как это работает</a>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stats-grid" id="stats-grid">
+      <div class="stat-cell"><div class="num" id="stat-biz">—</div><div class="lbl">Бизнесов</div></div>
+      <div class="stat-cell"><div class="num" id="stat-msgs">—</div><div class="lbl">Сообщений</div></div>
+      <div class="stat-cell"><div class="num" id="stat-leads">—</div><div class="lbl">Лидов</div></div>
+      <div class="stat-cell"><div class="num" id="stat-today">—</div><div class="lbl">За сегодня</div></div>
     </div>
   </div>
-  <div class="hero-right">
-    <canvas id="hero-canvas"></canvas>
-    <div class="grad-overlay"></div>
-    <div class="glow-spot" id="glow-spot"></div>
-  </div>
-</div>
 
-<!-- TICKER -->
-<div class="ticker"><div class="ticker-track" id="ticker">AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook &nbsp;—&nbsp; AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook &nbsp;—&nbsp; AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook</div></div>
-
-<!-- FEATURES -->
-<section id="features">
-  <div class="section-label">✦ Возможности</div>
-  <h2 class="section-title">Всё, что нужно<br>для заявок 24/7</h2>
-  <p class="section-sub">AI отвечает клиентам, собирает контакты, даёт аналитику и передаёт сложные вопросы живому оператору.</p>
-  <div class="features" id="features-grid">
-    <div class="feat"><div class="feat-n">01</div><h3>AI-ответы</h3><p>Понимает вопросы клиентов и отвечает мгновенно, в тоне вашего бизнеса. Работает круглосуточно, без выходных.</p></div>
-    <div class="feat"><div class="feat-n">02</div><h3>Сбор лидов</h3><p>Настойчиво и вежливо собирает имя и телефон. Все заявки в базе, с уведомлением вам в Telegram.</p></div>
-    <div class="feat"><div class="feat-n">03</div><h3>Аналитика и handoff</h3><p>График лидов за 30 дней, экспорт, CRM-вебхук. Сложный вопрос — диалог переходит живому оператору.</p></div>
-  </div>
-</section>
-
-<!-- HORIZONTAL SCROLL -->
-<div class="horizontal" id="horizontal">
-  <div class="horizontal-wrap" id="h-wrap">
-    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">1</div><h3>Вводные</h3><p>15 минут в Telegram: FAQ, прайс, сценарии вашего бизнеса. Мы собираем всё сами — вам не нужно разбираться в технике.</p></div></div>
-    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">2</div><h3>Запуск за 48 часов</h3><p>Собираем и настраиваем бота: AI-ответы, сбор лидов, уведомления. Отправляем тест — вы проверяете на своих вопросах.</p></div></div>
-    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">3</div><h3>Рост и аналитика</h3><p>Бот принимает заявки 24/7, вы видите статистику, лиды и переписку. Есть handoff — сложные вопросы уходят живому оператору.</p></div></div>
-  </div>
-</div>
-
-<!-- PRICING -->
-<section id="pricing">
-  <div class="section-label">✦ Пакеты</div>
-  <h2 class="section-title">Под ключ —<br>с гарантией результата</h2>
-  <p class="section-sub">AI-ассистент, настроенный под ваш бизнес. Оплата Telegram Stars — без карт и банков. Риск на нас: не понравится — вернём.</p>
-  <div class="pricing" id="pricing-grid">
-    <div class="plan">
-      <div class="plan-name">Starter</div>
-      <div class="plan-price">149 <small>Stars ≈ $1.5</small></div>
-      <div class="plan-desc">Базовый AI-агент за 48 часов</div>
-      <ul>
-        <li class="ok">FAQ-автоответчик на вашем бизнесе</li>
-        <li class="ok">Подключение к Telegram</li>
-        <li class="ok">Базовая инструкция</li>
-        <li class="ok">Гарантия: тест из 10 вопросов — если &lt;70% верных ответов, возврат</li>
-      </ul>
-      <a href="https://t.me/clientixi_bot" class="btn btn-ghost">Заказать</a>
+  <section id="features">
+    <div class="section-label">Возможности</div>
+    <h2 class="section-title">Всё для сбора заявок</h2>
+    <p class="section-sub">Автоматизация общения с клиентами без сложных настроек</p>
+    <div class="features-grid fade-in-stagger" id="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <rect x="8" y="8" width="24" height="24" rx="6" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M14 20h12M20 14v12" stroke="#2b5fd9" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Умный AI-бот</h3>
+        <p>Отвечает клиентам 24/7, собирает имена и телефоны, создаёт заявки автоматически</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <rect x="8" y="14" width="24" height="18" rx="4" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M12 8h16v6H12z" fill="#2b5fd9" fill-opacity="0.08" stroke="#2b5fd9" stroke-width="1.5" rx="2"/>
+            <circle cx="20" cy="23" r="3" fill="#2b5fd9" fill-opacity="0.15" stroke="#2b5fd9" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <h3>Сбор лидов</h3>
+        <p>Определяет намерение клиента по ключевым словам и через AI. Контакты сохраняются в кабинете</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <rect x="6" y="8" width="28" height="24" rx="4" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M6 16h28" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M14 22l4 4 8-8" stroke="#2b5fd9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Статистика</h3>
+        <p>Дашборд с количеством сообщений, лидов и активностью бизнеса в реальном времени</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <path d="M12 28V18c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v10" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M10 28h20" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M20 16v-4" stroke="#2b5fd9" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="20" cy="8" r="2" fill="#2b5fd9" fill-opacity="0.15" stroke="#2b5fd9" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <h3>Готовая ссылка</h3>
+        <p>Одна ссылка для клиентов — переходят в Telegram и сразу общаются с AI. Разместите в Instagram или на сайте</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <circle cx="20" cy="20" r="12" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M16 20l3 3 5-6" stroke="#2b5fd9" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M14 14l4-4M26 14l-4-4" stroke="#2b5fd9" stroke-width="1" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+        <h3>Оплата Stars</h3>
+        <p>Пополнение лимитов через Telegram Stars — без карт, без привязок. Всё внутри Telegram</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 40 40" fill="none" width="40" height="40">
+            <rect x="6" y="8" width="28" height="24" rx="5" stroke="#2b5fd9" stroke-width="1.5"/>
+            <path d="M6 16h28" stroke="#2b5fd9" stroke-width="1.5"/>
+            <circle cx="14" cy="22" r="2" fill="#2b5fd9" fill-opacity="0.2" stroke="#2b5fd9" stroke-width="1"/>
+            <circle cx="26" cy="22" r="2" fill="#2b5fd9" fill-opacity="0.2" stroke="#2b5fd9" stroke-width="1"/>
+            <circle cx="20" cy="22" r="2" fill="#2b5fd9" fill-opacity="0.2" stroke="#2b5fd9" stroke-width="1"/>
+            <circle cx="14" cy="26" r="1.5" fill="#2b5fd9" fill-opacity="0.15"/>
+            <circle cx="20" cy="26" r="1.5" fill="#2b5fd9" fill-opacity="0.15"/>
+            <circle cx="26" cy="26" r="1.5" fill="#2b5fd9" fill-opacity="0.15"/>
+          </svg>
+        </div>
+        <h3>Личный кабинет</h3>
+        <p>Редактируйте настройки бизнеса, смотрите лиды, копируйте ссылку — в одном месте</p>
+      </div>
     </div>
-    <div class="plan popular">
-      <div class="plan-name">Standard</div>
-      <div class="plan-price">497 <small>Stars ≈ $5</small></div>
-      <div class="plan-desc">3 сценария + интеграции</div>
-      <ul>
-        <li class="ok">FAQ + лид-квалификация + запись</li>
-        <li class="ok">Интеграция с Google Sheets</li>
-        <li class="ok">Еженедельный отчёт по лидам</li>
-        <li class="ok">30 дней техподдержки</li>
-        <li class="ok">Гарантия: рост заявок ≥10% за 14 дней, иначе возврат 50%</li>
-      </ul>
-      <a href="https://t.me/clientixi_bot" class="btn btn-primary">Заказать</a>
+  </section>
+
+  <section>
+    <div class="section-label">Как это работает</div>
+    <h2 class="section-title">Три шага до первых заявок</h2>
+    <p class="section-sub">Настройка занимает 5 минут</p>
+    <div class="steps fade-in-stagger" id="steps-grid">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Настройте бота</h3>
+        <p>Напишите /setup боту Clientix, заполните название, описание, часы работы и телефон</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Добавьте ссылку</h3>
+        <p>Разместите готовую ссылку в Instagram или на сайте. Клиенты переходят и начинают общение</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Получайте заявки</h3>
+        <p>AI общается с клиентами, собирает контакты и создаёт лиды в вашем кабинете автоматически</p>
+      </div>
     </div>
-    <div class="plan">
-      <div class="plan-name">White-Glove</div>
-      <div class="plan-price">997 <small>Stars ≈ $10</small></div>
-      <div class="plan-desc">Полный AI-агент под бренд</div>
-      <ul>
-        <li class="ok">Неограниченные сценарии</li>
-        <li class="ok">Кастомизация под бренд</li>
-        <li class="ok">CRM-интеграция</li>
-        <li class="ok">90 дней приоритетной поддержки</li>
-        <li class="ok">Доступ в закрытый канал</li>
-        <li class="ok">Гарантия: нет платного действия за месяц — полный возврат</li>
-      </ul>
-      <a href="https://t.me/clientixi_bot" class="btn btn-ghost">Заказать</a>
+  </section>
+
+  <section id="pricing">
+    <div class="section-label">Тарифы</div>
+    <h2 class="section-title">Выберите свой план</h2>
+    <p class="section-sub">Начните бесплатно, расширяйтесь по мере роста</p>
+    <div class="pricing-grid fade-in-stagger" id="pricing-grid">
+      <div class="plan-card">
+        <div class="plan-name">Старт</div>
+        <div class="plan-price">0 <span class="period">₽/мес</span></div>
+        <div class="plan-desc">Для первого знакомства</div>
+        <ul class="plan-features">
+          <li><span class="check">+</span> 500 AI-ответов в месяц</li>
+          <li><span class="check">+</span> До 50 лидов</li>
+          <li><span class="muted">—</span> Свой бот</li>
+          <li><span class="muted">—</span> CRM интеграция</li>
+        </ul>
+        <a href="/biz/341218f68153" class="plan-btn secondary">Начать</a>
+      </div>
+      <div class="plan-card highlight">
+        <div class="plan-name">Бизнес</div>
+        <div class="plan-price">1 490 <span class="period">₽/мес</span></div>
+        <div class="plan-desc">Для активного бизнеса</div>
+        <ul class="plan-features">
+          <li><span class="check">+</span> 5 000 AI-ответов в месяц</li>
+          <li><span class="check">+</span> До 500 лидов</li>
+          <li><span class="muted">—</span> Свой бот</li>
+          <li><span class="muted">—</span> CRM интеграция</li>
+        </ul>
+        <a href="/biz/341218f68153" class="plan-btn primary">Выбрать</a>
+      </div>
+      <div class="plan-card">
+        <div class="plan-name">Премиум</div>
+        <div class="plan-price">3 900 <span class="period">₽/мес</span></div>
+        <div class="plan-desc">Максимум возможностей</div>
+        <ul class="plan-features">
+          <li><span class="check">+</span> 50 000 AI-ответов в месяц</li>
+          <li><span class="check">+</span> До 5 000 лидов</li>
+          <li><span class="check">+</span> Свой бот</li>
+          <li><span class="check">+</span> CRM интеграция</li>
+        </ul>
+        <a href="/biz/341218f68153" class="plan-btn secondary">Выбрать</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA redesigned: full-width band with side-by-side layout -->
+  <div class="cta-band">
+    <div class="cta-band-inner">
+      <div>
+        <h2>Готовы автоматизировать приём заявок?</h2>
+        <p>Настройка за 5 минут. Начните бесплатно — улучшайте по мере роста.</p>
+      </div>
+      <a href="/biz/341218f68153" class="btn-primary">Войти в кабинет</a>
     </div>
   </div>
-  <div style="margin-top:1.5rem;text-align:center">
-    <div class="plan-name" style="color:rgba(232,224,214,0.6)">Подписка на поддержку</div>
-    <div style="font-size:0.8rem;color:rgba(232,224,214,0.25);margin-top:0.3rem">29–97 Stars/мес — обновление базы знаний, мониторинг uptime, новые сценарии, приоритет. Отмена в любой день.</div>
-  </div>
-</section>
 
-<!-- GUARANTEES -->
-<section id="guarantees" style="padding-top:0">
-  <div class="section-label">✦ Гарантии</div>
-  <h2 class="section-title">Риск — на нас</h2>
-  <p class="section-sub">Мы зарабатываем на результате, а не на обещаниях.</p>
-  <div class="features" id="guarantees-grid">
-    <div class="feat"><div class="feat-n">01</div><h3>Проверка до оплаты</h3><p>Сначала тестируете бота на 10–20 своих вопросах, потом платите. Не работает — не платите.</p></div>
-    <div class="feat"><div class="feat-n">02</div><h3>Гарантия ответов</h3><p>Если бот отвечает верно меньше чем на 70–80% вопросов теста — полный возврат Stars.</p></div>
-    <div class="feat"><div class="feat-n">03</div><h3>Гарантия заявок</h3><p>Standard: рост входящих заявок ≥10% за 14 дней, иначе возврат 50%. White-Glove: месяц без единого платного действия — возврат 100%.</p></div>
-  </div>
-</section>
+  <footer class="footer">
+    Clientix · AI-ассистент для бизнеса · <a href="https://t.me/clientixi_bot">@clientixi_bot</a>
+  </footer>
 
-<!-- CTA -->
-<section class="cta">
-  <div class="section-label">✦ Начните сегодня</div>
-  <h2>Запустите AI-ассистента<br>за 48 часов</h2>
-  <p>Напишите нам в Telegram — за 15 минут соберём вводные, за 48 часов запустим бота. Оплата Stars, гарантия возврата.</p>
-  <a href="https://t.me/clientixi_bot" class="btn btn-primary">Написать в Telegram →</a>
-</section>
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-in, .fade-in-stagger').forEach(el => observer.observe(el));
 
-<footer>Clientix · AI-ассистенты для Telegram · Оплата Telegram Stars</footer>
-
-<script>
-gsap.registerPlugin(ScrollTrigger);
-const eo = 'cubic-bezier(0.23,1,0.32,1)';
-
-// ── Canvas: particle field ──
-const cv = document.getElementById('hero-canvas'), cx = cv.getContext('2d');
-let W, H, pts = [], mx = 0, my = 0;
-function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;init()}
-function init(){
-  pts=[];
-  for(let i=120;i--;) pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,s:1+Math.random()*2});
-}
-rs(); addEventListener('resize', rs);
-addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-hero = document.querySelector('.hero-right');
-hero.addEventListener('mousemove', e => {
-  const r = hero.getBoundingClientRect();
-  gsap.to('#glow-spot', { x: e.clientX-r.left-150, y: e.clientY-r.top-150, duration: 0.5, ease: eo });
-});
-function anim(){
-  cx.clearRect(0,0,W,H);
-  for(const p of pts){
-    const dx=mx-p.x, dy=my-p.y, d=Math.sqrt(dx*dx+dy*dy);
-    if(d<150){ p.x-=dx*0.005; p.y-=dy*0.005; }
-    p.x+=p.vx; p.y+=p.vy;
-    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
-    cx.beginPath(); cx.arc(p.x,p.y,p.s,0,Math.PI*2);
-    cx.fillStyle=`rgba(232,224,214,${0.04+p.s*0.04})`; cx.fill();
-    // connections
-    for(const q of pts){
-      const dx2=p.x-q.x, dy2=p.y-q.y, d2=Math.sqrt(dx2*dx2+dy2*dy2);
-      if(d2<80){ cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.strokeStyle=`rgba(232,224,214,${0.02*(1-d2/80)})`; cx.stroke(); }
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/stats');
+        const d = await res.json();
+        const m = { biz:'active_businesses', msgs:'total_messages', leads:'total_leads', today:'today_leads' };
+        for (const [k,v] of Object.entries(m)) {
+          const el = document.getElementById('stat-'+k);
+          if (el) el.textContent = d[v] ?? '—';
+        }
+      } catch(e) { console.warn(e); }
     }
-  }
-  requestAnimationFrame(anim);
-}
-anim();
-
-// ── Hero entrance ──
-gsap.from('.hero-left > *', { y: 40, opacity: 0, duration: 0.7, stagger: 0.1, ease: eo, delay: 0.2 });
-gsap.from('.hero-right canvas', { opacity: 0, duration: 1.2, delay: 0.5 });
-
-// ── Ticker ──
-const ticker = document.getElementById('ticker');
-gsap.to(ticker, { x: '-33.33%', duration: 25, repeat: -1, ease: 'none' });
-
-// ── Features stagger ──
-gsap.from('.feat', {
-  scrollTrigger: { trigger: '#features-grid', start: 'top 85%' },
-  y: 30, opacity: 0, duration: 0.5, stagger: 0.06, ease: eo
-});
-
-// ── Horizontal scroll ──
-gsap.to('#h-wrap', {
-  x: '-200vw',
-  ease: 'none',
-  scrollTrigger: {
-    trigger: '#horizontal',
-    pin: true,
-    scrub: 1,
-    start: 'top top',
-    end: '+=200%',
-    invalidateOnRefresh: true
-  }
-});
-gsap.utils.toArray('.h-panel').forEach((el, i) => {
-  gsap.from(el.querySelector('.h-panel-n'), {
-    scrollTrigger: { trigger: '#horizontal', start: `${i*33}% ${i*33}%`, scrub: 1 },
-    y: 60, opacity: 0, ease: 'none'
-  });
-});
-
-// ── Pricing ──
-gsap.from('.plan', {
-  scrollTrigger: { trigger: '#pricing-grid', start: 'top 85%' },
-  y: 25, opacity: 0, duration: 0.5, stagger: 0.05, ease: eo
-});
-
-// ── CTA ──
-gsap.from('.cta *', {
-  scrollTrigger: { trigger: '.cta', start: 'top 85%' },
-  y: 20, opacity: 0, duration: 0.5, stagger: 0.1, ease: eo
-});
-
-// Nav scroll
-addEventListener('scroll', () => {
-  document.querySelector('nav').style.opacity = scrollY > 60 ? '0.95' : '1';
-});
-</script>
+    loadStats();
+    window.addEventListener('scroll', () => {
+      document.getElementById('header').classList.toggle('scrolled', window.scrollY > 60);
+    }, { passive: true });
+  </script>
 </body>
 </html>
