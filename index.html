@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Clientix — AI-ассистент для малого бизнеса</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:opsz@14..32&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,sans-serif;background:#12120f;color:#e8e0d6;overflow-x:hidden}
+::selection{background:rgba(199,62,62,0.3)}
+:root{--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-spring:cubic-bezier(0.32,0.72,0,1)}
+
+nav{position:fixed;top:0;left:0;right:0;padding:1.4rem 3rem;display:flex;justify-content:space-between;align-items:center;z-index:100;mix-blend-mode:difference;color:#fff}
+nav span{font-family:'Instrument Serif',serif;font-size:1.3rem;color:#c73e3e}
+nav a{color:#fff;text-decoration:none;font-size:0.72rem;opacity:0.35;cursor:pointer;margin-left:2rem;font-weight:500;letter-spacing:0.05em;transition:opacity 0.3s}
+nav a:hover{opacity:0.65}
+
+/* ── SPLIT HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#12120f}
+.hero-left{display:flex;flex-direction:column;justify-content:center;padding:6rem 4rem;position:relative;z-index:2}
+.hero-left .tag{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(232,224,214,0.2);margin-bottom:2rem;font-weight:500}
+.hero-left h1{font-family:'Instrument Serif',serif;font-size:clamp(2.5rem,5vw,4rem);line-height:1.05;margin-bottom:1.5rem;font-weight:400;letter-spacing:-0.03em}
+.hero-left h1 em{font-style:normal;color:#c73e3e}
+.hero-left p{font-size:0.9rem;color:rgba(232,224,214,0.25);line-height:1.8;max-width:380px;margin-bottom:2.5rem}
+.btn{display:inline-flex;align-items:center;gap:0.6rem;padding:0.8rem 1.8rem;border-radius:40px;font-family:inherit;font-size:0.8rem;font-weight:500;cursor:pointer;text-decoration:none;border:none;transition:transform 160ms var(--ease-out)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:#c73e3e;color:#fff}
+.btn-ghost{background:transparent;color:rgba(232,224,214,0.4);border:1px solid rgba(232,224,214,0.08)}
+.btn-ghost:hover{border-color:rgba(232,224,214,0.15);color:rgba(232,224,214,0.6)}
+
+.hero-right{position:relative;overflow:hidden;background:#1a1a16}
+.hero-right canvas{position:absolute;inset:0}
+.hero-right .grad-overlay{position:absolute;inset:0;background:linear-gradient(135deg,transparent 50%,rgba(199,62,62,0.04) 100%);pointer-events:none}
+.hero-right .glow-spot{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(199,62,62,0.06),transparent);filter:blur(50px);pointer-events:none;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+/* ── Ticker ── */
+.ticker{overflow:hidden;background:rgba(232,224,214,0.02);padding:0;border-top:1px solid rgba(232,224,214,0.03);border-bottom:1px solid rgba(232,224,214,0.03)}
+.ticker-track{display:flex;gap:4rem;padding:1rem 0;width:max-content}
+.ticker-track span{font-size:0.75rem;color:rgba(232,224,214,0.08);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+
+/* ── Section ── */
+section{padding:8rem 3rem;max-width:1200px;margin:0 auto}
+.section-label{font-size:0.6rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(232,224,214,0.1);font-weight:600;margin-bottom:0.8rem}
+.section-title{font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:400;line-height:1.1;letter-spacing:-0.02em;margin-bottom:0.8rem;color:#e8e0d6}
+.section-sub{font-size:0.85rem;color:rgba(232,224,214,0.2);max-width:420px;margin-bottom:3.5rem;line-height:1.7}
+
+/* ── Features Grid ── */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(232,224,214,0.04);border-radius:16px;overflow:hidden}
+.feat{background:#12120f;padding:2.5rem;transition:background 0.4s var(--ease-out)}
+.feat:hover{background:rgba(199,62,62,0.015)}
+.feat-n{font-size:0.7rem;font-weight:600;color:rgba(199,62,62,0.3);margin-bottom:1rem;letter-spacing:0.05em}
+.feat h3{font-weight:500;font-size:0.95rem;margin-bottom:0.5rem}
+.feat p{font-size:0.8rem;color:rgba(232,224,214,0.2);line-height:1.65}
+
+/* ── Horizontal Scroll ── */
+.horizontal{padding:0;margin:0;max-width:100%;overflow:hidden;background:#0d0d0b}
+.horizontal-wrap{display:flex;will-change:transform}
+.h-panel{min-width:100vw;min-height:80vh;display:flex;align-items:center;justify-content:center;padding:4rem}
+.h-panel-inner{max-width:500px;text-align:center}
+.h-panel-n{font-family:'Instrument Serif',serif;font-size:5rem;color:rgba(199,62,62,0.06);margin-bottom:0.5rem;line-height:1}
+.h-panel h3{font-family:'Instrument Serif',serif;font-size:2rem;font-weight:400;margin-bottom:0.8rem}
+.h-panel p{font-size:0.85rem;color:rgba(232,224,214,0.2);max-width:380px;margin:0 auto}
+
+/* ── Pricing ── */
+.pricing{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(232,224,214,0.04);border-radius:16px;overflow:hidden}
+.plan{background:#12120f;padding:2.5rem}
+.plan.popular{background:rgba(199,62,62,0.02)}
+.plan-name{font-weight:500;font-size:0.9rem;margin-bottom:0.2rem}
+.plan-price{font-family:'Instrument Serif',serif;font-size:1.8rem;margin:0.5rem 0 0.2rem;color:#e8e0d6}
+.plan-price small{font-size:0.65rem;font-weight:400;color:rgba(232,224,214,0.2)}
+.plan-desc{font-size:0.75rem;color:rgba(232,224,214,0.15);margin-bottom:1.5rem}
+.plan ul{list-style:none;font-size:0.8rem}
+.plan ul li{padding:0.3rem 0;color:rgba(232,224,214,0.3)}
+.plan ul li.ok::before{content:'✓ ';color:#c73e3e}
+.plan ul li.no{color:rgba(232,224,214,0.06)}
+.plan .btn{margin-top:1.5rem;width:100%;justify-content:center;font-size:0.78rem}
+
+/* ── CTA ── */
+.cta{text-align:center;padding:8rem 3rem}
+.cta h2{font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3rem);margin-bottom:0.8rem;font-weight:400}
+.cta p{color:rgba(232,224,214,0.2);margin:0 auto 2.5rem;max-width:400px;font-size:0.9rem}
+
+footer{text-align:center;padding:2.5rem;font-size:0.7rem;color:rgba(232,224,214,0.06);border-top:1px solid rgba(232,224,214,0.02)}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .hero-right{min-height:40vh}
+  .features,.pricing{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav><span>clientix</span><div><a onclick="document.querySelector('#features').scrollIntoView({behavior:'smooth'})">Возможности</a><a onclick="document.querySelector('#pricing').scrollIntoView({behavior:'smooth'})">Тарифы</a></div></nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-left">
+    <div class="tag">AI Assistant · Telegram · 24/7</div>
+    <h1>Clientix —<br><em>автоматизация</em><br>общения</h1>
+    <p>Telegram-бот, который сам отвечает клиентам, собирает контакты и присылает уведомления вам. Работает на ИИ круглосуточно. Под ключ за 48 часов, оплата Stars, гарантия возврата.</p>
+    <div style="display:flex;gap:0.8rem">
+      <a href="https://t.me/clientixi_bot" class="btn btn-primary">Подключить →</a>
+      <a href="#pricing" class="btn btn-ghost">Пакеты</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <canvas id="hero-canvas"></canvas>
+    <div class="grad-overlay"></div>
+    <div class="glow-spot" id="glow-spot"></div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker"><div class="ticker-track" id="ticker">AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook &nbsp;—&nbsp; AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook &nbsp;—&nbsp; AI Assistant · Telegram Bot · 24/7 · Lead Collection · Analytics · Handoff · CRM Webhook</div></div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">✦ Возможности</div>
+  <h2 class="section-title">Всё, что нужно<br>для заявок 24/7</h2>
+  <p class="section-sub">AI отвечает клиентам, собирает контакты, даёт аналитику и передаёт сложные вопросы живому оператору.</p>
+  <div class="features" id="features-grid">
+    <div class="feat"><div class="feat-n">01</div><h3>AI-ответы</h3><p>Понимает вопросы клиентов и отвечает мгновенно, в тоне вашего бизнеса. Работает круглосуточно, без выходных.</p></div>
+    <div class="feat"><div class="feat-n">02</div><h3>Сбор лидов</h3><p>Настойчиво и вежливо собирает имя и телефон. Все заявки в базе, с уведомлением вам в Telegram.</p></div>
+    <div class="feat"><div class="feat-n">03</div><h3>Аналитика и handoff</h3><p>График лидов за 30 дней, экспорт, CRM-вебхук. Сложный вопрос — диалог переходит живому оператору.</p></div>
+  </div>
+</section>
+
+<!-- HORIZONTAL SCROLL -->
+<div class="horizontal" id="horizontal">
+  <div class="horizontal-wrap" id="h-wrap">
+    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">1</div><h3>Вводные</h3><p>15 минут в Telegram: FAQ, прайс, сценарии вашего бизнеса. Мы собираем всё сами — вам не нужно разбираться в технике.</p></div></div>
+    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">2</div><h3>Запуск за 48 часов</h3><p>Собираем и настраиваем бота: AI-ответы, сбор лидов, уведомления. Отправляем тест — вы проверяете на своих вопросах.</p></div></div>
+    <div class="h-panel"><div class="h-panel-inner"><div class="h-panel-n">3</div><h3>Рост и аналитика</h3><p>Бот принимает заявки 24/7, вы видите статистику, лиды и переписку. Есть handoff — сложные вопросы уходят живому оператору.</p></div></div>
+  </div>
+</div>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">✦ Пакеты</div>
+  <h2 class="section-title">Под ключ —<br>с гарантией результата</h2>
+  <p class="section-sub">AI-ассистент, настроенный под ваш бизнес. Оплата Telegram Stars — без карт и банков. Риск на нас: не понравится — вернём.</p>
+  <div class="pricing" id="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">149 <small>Stars ≈ $1.5</small></div>
+      <div class="plan-desc">Базовый AI-агент за 48 часов</div>
+      <ul>
+        <li class="ok">FAQ-автоответчик на вашем бизнесе</li>
+        <li class="ok">Подключение к Telegram</li>
+        <li class="ok">Базовая инструкция</li>
+        <li class="ok">Гарантия: тест из 10 вопросов — если &lt;70% верных ответов, возврат</li>
+      </ul>
+      <a href="https://t.me/clientixi_bot" class="btn btn-ghost">Заказать</a>
+    </div>
+    <div class="plan popular">
+      <div class="plan-name">Standard</div>
+      <div class="plan-price">497 <small>Stars ≈ $5</small></div>
+      <div class="plan-desc">3 сценария + интеграции</div>
+      <ul>
+        <li class="ok">FAQ + лид-квалификация + запись</li>
+        <li class="ok">Интеграция с Google Sheets</li>
+        <li class="ok">Еженедельный отчёт по лидам</li>
+        <li class="ok">30 дней техподдержки</li>
+        <li class="ok">Гарантия: рост заявок ≥10% за 14 дней, иначе возврат 50%</li>
+      </ul>
+      <a href="https://t.me/clientixi_bot" class="btn btn-primary">Заказать</a>
+    </div>
+    <div class="plan">
+      <div class="plan-name">White-Glove</div>
+      <div class="plan-price">997 <small>Stars ≈ $10</small></div>
+      <div class="plan-desc">Полный AI-агент под бренд</div>
+      <ul>
+        <li class="ok">Неограниченные сценарии</li>
+        <li class="ok">Кастомизация под бренд</li>
+        <li class="ok">CRM-интеграция</li>
+        <li class="ok">90 дней приоритетной поддержки</li>
+        <li class="ok">Доступ в закрытый канал</li>
+        <li class="ok">Гарантия: нет платного действия за месяц — полный возврат</li>
+      </ul>
+      <a href="https://t.me/clientixi_bot" class="btn btn-ghost">Заказать</a>
+    </div>
+  </div>
+  <div style="margin-top:1.5rem;text-align:center">
+    <div class="plan-name" style="color:rgba(232,224,214,0.6)">Подписка на поддержку</div>
+    <div style="font-size:0.8rem;color:rgba(232,224,214,0.25);margin-top:0.3rem">29–97 Stars/мес — обновление базы знаний, мониторинг uptime, новые сценарии, приоритет. Отмена в любой день.</div>
+  </div>
+</section>
+
+<!-- GUARANTEES -->
+<section id="guarantees" style="padding-top:0">
+  <div class="section-label">✦ Гарантии</div>
+  <h2 class="section-title">Риск — на нас</h2>
+  <p class="section-sub">Мы зарабатываем на результате, а не на обещаниях.</p>
+  <div class="features" id="guarantees-grid">
+    <div class="feat"><div class="feat-n">01</div><h3>Проверка до оплаты</h3><p>Сначала тестируете бота на 10–20 своих вопросах, потом платите. Не работает — не платите.</p></div>
+    <div class="feat"><div class="feat-n">02</div><h3>Гарантия ответов</h3><p>Если бот отвечает верно меньше чем на 70–80% вопросов теста — полный возврат Stars.</p></div>
+    <div class="feat"><div class="feat-n">03</div><h3>Гарантия заявок</h3><p>Standard: рост входящих заявок ≥10% за 14 дней, иначе возврат 50%. White-Glove: месяц без единого платного действия — возврат 100%.</p></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="section-label">✦ Начните сегодня</div>
+  <h2>Запустите AI-ассистента<br>за 48 часов</h2>
+  <p>Напишите нам в Telegram — за 15 минут соберём вводные, за 48 часов запустим бота. Оплата Stars, гарантия возврата.</p>
+  <a href="https://t.me/clientixi_bot" class="btn btn-primary">Написать в Telegram →</a>
+</section>
+
+<footer>Clientix · AI-ассистенты для Telegram · Оплата Telegram Stars</footer>
+
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const eo = 'cubic-bezier(0.23,1,0.32,1)';
+
+// ── Canvas: particle field ──
+const cv = document.getElementById('hero-canvas'), cx = cv.getContext('2d');
+let W, H, pts = [], mx = 0, my = 0;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;init()}
+function init(){
+  pts=[];
+  for(let i=120;i--;) pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,s:1+Math.random()*2});
+}
+rs(); addEventListener('resize', rs);
+addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+hero = document.querySelector('.hero-right');
+hero.addEventListener('mousemove', e => {
+  const r = hero.getBoundingClientRect();
+  gsap.to('#glow-spot', { x: e.clientX-r.left-150, y: e.clientY-r.top-150, duration: 0.5, ease: eo });
+});
+function anim(){
+  cx.clearRect(0,0,W,H);
+  for(const p of pts){
+    const dx=mx-p.x, dy=my-p.y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<150){ p.x-=dx*0.005; p.y-=dy*0.005; }
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1; if(p.y<0||p.y>H)p.vy*=-1;
+    cx.beginPath(); cx.arc(p.x,p.y,p.s,0,Math.PI*2);
+    cx.fillStyle=`rgba(232,224,214,${0.04+p.s*0.04})`; cx.fill();
+    // connections
+    for(const q of pts){
+      const dx2=p.x-q.x, dy2=p.y-q.y, d2=Math.sqrt(dx2*dx2+dy2*dy2);
+      if(d2<80){ cx.beginPath(); cx.moveTo(p.x,p.y); cx.lineTo(q.x,q.y); cx.strokeStyle=`rgba(232,224,214,${0.02*(1-d2/80)})`; cx.stroke(); }
+    }
+  }
+  requestAnimationFrame(anim);
+}
+anim();
+
+// ── Hero entrance ──
+gsap.from('.hero-left > *', { y: 40, opacity: 0, duration: 0.7, stagger: 0.1, ease: eo, delay: 0.2 });
+gsap.from('.hero-right canvas', { opacity: 0, duration: 1.2, delay: 0.5 });
+
+// ── Ticker ──
+const ticker = document.getElementById('ticker');
+gsap.to(ticker, { x: '-33.33%', duration: 25, repeat: -1, ease: 'none' });
+
+// ── Features stagger ──
+gsap.from('.feat', {
+  scrollTrigger: { trigger: '#features-grid', start: 'top 85%' },
+  y: 30, opacity: 0, duration: 0.5, stagger: 0.06, ease: eo
+});
+
+// ── Horizontal scroll ──
+gsap.to('#h-wrap', {
+  x: '-200vw',
+  ease: 'none',
+  scrollTrigger: {
+    trigger: '#horizontal',
+    pin: true,
+    scrub: 1,
+    start: 'top top',
+    end: '+=200%',
+    invalidateOnRefresh: true
+  }
+});
+gsap.utils.toArray('.h-panel').forEach((el, i) => {
+  gsap.from(el.querySelector('.h-panel-n'), {
+    scrollTrigger: { trigger: '#horizontal', start: `${i*33}% ${i*33}%`, scrub: 1 },
+    y: 60, opacity: 0, ease: 'none'
+  });
+});
+
+// ── Pricing ──
+gsap.from('.plan', {
+  scrollTrigger: { trigger: '#pricing-grid', start: 'top 85%' },
+  y: 25, opacity: 0, duration: 0.5, stagger: 0.05, ease: eo
+});
+
+// ── CTA ──
+gsap.from('.cta *', {
+  scrollTrigger: { trigger: '.cta', start: 'top 85%' },
+  y: 20, opacity: 0, duration: 0.5, stagger: 0.1, ease: eo
+});
+
+// Nav scroll
+addEventListener('scroll', () => {
+  document.querySelector('nav').style.opacity = scrollY > 60 ? '0.95' : '1';
+});
+</script>
+</body>
+</html>
